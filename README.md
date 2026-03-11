@@ -31,12 +31,12 @@ This is a simple project with documentation files.
 
 - **Task 5: Leaked Secret**
   - **Issue:** `secrets.txt` contained a hardcoded `API_KEY`.
-  - **Fix:** Removed the secret in the working tree and created a new commit.
-  - **Production Strategy (Real World):** If a secret leaks in production, deleting from the repository is not enough!
-    1. Immediately rotate/revoke the leaked API key at the provider (e.g., AWS, Stripe).
-    2. Audit logs to detect any unauthorized access using the leaked key.
-    3. Use tools like `git filter-repo` or BFG Repo-Cleaner to rewrite history and scrub the key from past commits if absolutely necessary (and force-push while coordinating with the team).
-    4. Implement automated secret scanning (e.g., GitHub Advanced Security, pre-commit hooks) to block future leaks.
+  - **Fix:** First, I removed the secret in the working tree and created a new commit. However, GitHub's Push Protection blocked the push because the credential was still technically visible in the git history. To resolve this completely, I used the official `git-filter-repo` tool to search and replace all instances of the secret with `[REDACTED]` across the *entire* commit history. This definitively scrubbed the key from existence.
+  - **Production Strategy (Real World):** Deleting from the repository is never enough! In a real environment:
+    1. **Rotate:** Immediately rotate/revoke the leaked API key at the provider (e.g., AWS, Stripe) - this is always step 1.
+    2. **Audit:** Check server logs to detect any unauthorized access using the leaked key.
+    3. **Rewrite History:** Use tools like `git filter-repo` or BFG Repo-Cleaner to safely scrub the key from past commits (and carefully force-push while coordinating with the team).
+    4. **Automate:** Implement automated secret scanning (e.g., GitHub Advanced Security, pre-commit hooks) to block future leaks before they even make it to a branch.
 
 - **Task 4 & 6: Merge Conflict and Branch Syncing**
   - **Commands:** `git checkout feature/login`, `git rebase main`. Followed by conflict resolution in `notes.txt` and `git rebase --continue`. Afterwards, I merged the rebased branch into `main` (`git merge --no-ff feature/login`) to integrate the work.
